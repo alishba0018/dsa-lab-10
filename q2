@@ -1,0 +1,340 @@
+#include <iostream>
+using namespace std;
+
+
+class HeapValidator {
+private:
+    int* arr;
+    int size;
+    
+    // Get parent index
+    int getParent(int i) {
+        return (i - 1) / 2;
+    }
+    
+    // Get left child index
+    int getLeftChild(int i) {
+        return 2 * i + 1;
+    }
+    
+    // Get right child index
+    int getRightChild(int i) {
+        return 2 * i + 2;
+    }
+    
+    // Swap two elements
+    void swap(int* a, int* b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+    
+    // Heapify down for max heap
+    void heapifyDown(int i, int heapSize) {
+        int largest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (left < heapSize && arr[left] > arr[largest]) {
+            largest = left;
+        }
+        if (right < heapSize && arr[right] > arr[largest]) {
+            largest = right;
+        }
+        
+        if (largest != i) {
+            swap(&arr[i], &arr[largest]);
+            heapifyDown(largest, heapSize);
+        }
+    }
+    
+    // Heapify up for max heap
+    void heapifyUp(int i) {
+        if (i == 0) return;
+        
+        int parent = getParent(i);
+        if (arr[i] > arr[parent]) {
+            swap(&arr[i], &arr[parent]);
+            heapifyUp(parent);
+        }
+    }
+    
+    // Display array
+    void displayArray(const char* label) {
+        cout << label;
+        for (int i = 0; i < size; i++) {
+            cout << arr[i] << " ";
+        }
+        cout << endl;
+    }
+    
+    // Display heap structure
+    void displayHeapStructure(int i, int space) {
+        if (i >= size) return;
+        
+        space += 5;
+        displayHeapStructure(getRightChild(i), space);
+        
+        cout << "\n";
+        for (int j = 5; j < space; j++) cout << " ";
+        cout << arr[i];
+        
+        displayHeapStructure(getLeftChild(i), space);
+    }
+    
+public:
+    HeapValidator(int* array, int n) : size(n) {
+        arr = new int[size];
+        for (int i = 0; i < size; i++) {
+            arr[i] = array[i];
+        }
+    }
+    
+    // Check if given array represents a valid Binary Min Heap
+    bool isMinHeap() {
+        cout << "\n========== CHECKING IF ARRAY IS VALID MIN HEAP ==========\n";
+        
+        for (int i = 0; i < size; i++) {
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            
+            // Check left child
+            if (left < size) {
+                if (arr[i] > arr[left]) {
+                    cout << "Violation at node " << i << " (value " << arr[i] 
+                         << "): Left child " << arr[left] << " is smaller\n";
+                    return false;
+                }
+            }
+            
+            // Check right child
+            if (right < size) {
+                if (arr[i] > arr[right]) {
+                    cout << "Violation at node " << i << " (value " << arr[i] 
+                         << "): Right child " << arr[right] << " is smaller\n";
+                    return false;
+                }
+            }
+        }
+        
+        cout << "✓ Array IS a valid Binary Min Heap!\n";
+        return true;
+    }
+    
+    // Check if given array represents a valid Binary Max Heap
+    bool isMaxHeap() {
+        cout << "\n========== CHECKING IF ARRAY IS VALID MAX HEAP ==========\n";
+        
+        for (int i = 0; i < size; i++) {
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            
+            // Check left child
+            if (left < size) {
+                if (arr[i] < arr[left]) {
+                    cout << "Violation at node " << i << " (value " << arr[i] 
+                         << "): Left child " << arr[left] << " is larger\n";
+                    return false;
+                }
+            }
+            
+            // Check right child
+            if (right < size) {
+                if (arr[i] < arr[right]) {
+                    cout << "Violation at node " << i << " (value " << arr[i] 
+                         << "): Right child " << arr[right] << " is larger\n";
+                    return false;
+                }
+            }
+        }
+        
+        cout << "✓ Array IS a valid Binary Max Heap!\n";
+        return true;
+    }
+    
+    // Sort array in ascending order using heap sort
+    void heapSortAscending() {
+        cout << "\n========== HEAP SORT - ASCENDING ORDER ==========\n";
+        
+        displayArray("Original array: ");
+        
+        cout << "\nStep 1: Build max heap from array...\n";
+        // Build max heap
+        for (int i = size / 2 - 1; i >= 0; i--) {
+            heapifyDown(i, size);
+        }
+        
+        displayArray("After building max heap: ");
+        cout << "\nHeap structure:\n";
+        displayHeapStructure(0, 0);
+        cout << "\n";
+        
+        cout << "\nStep 2: Extract elements one by one...\n";
+        // Extract elements from heap and place at end
+        for (int i = size - 1; i > 0; i--) {
+            cout << "  Swapping root " << arr[0] << " with element at index " << i << endl;
+            swap(&arr[0], &arr[i]);
+            heapifyDown(0, i);
+        }
+        
+        displayArray("Sorted array (ascending): ");
+        
+        cout << "\n✓ Array successfully sorted in ascending order!\n";
+    }
+    
+    // Sort array in descending order using heap sort
+    void heapSortDescending() {
+        cout << "\n========== HEAP SORT - DESCENDING ORDER ==========\n";
+        
+        displayArray("Original array: ");
+        
+        cout << "\nStep 1: Build min heap from array...\n";
+        // Build min heap
+        for (int i = size / 2 - 1; i >= 0; i--) {
+            // We need a heapify down that treats it as min heap
+            heapifyDownMinHeap(i, size);
+        }
+        
+        displayArray("After building min heap: ");
+        
+        cout << "\nStep 2: Extract elements one by one...\n";
+        // Extract elements from min heap
+        for (int i = size - 1; i > 0; i--) {
+            cout << "  Swapping root " << arr[0] << " with element at index " << i << endl;
+            swap(&arr[0], &arr[i]);
+            heapifyDownMinHeap(0, i);
+        }
+        
+        displayArray("Sorted array (descending): ");
+        
+        cout << "\n✓ Array successfully sorted in descending order!\n";
+    }
+    
+    // Helper function: Heapify down for min heap
+    void heapifyDownMinHeap(int i, int heapSize) {
+        int smallest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (left < heapSize && arr[left] < arr[smallest]) {
+            smallest = left;
+        }
+        if (right < heapSize && arr[right] < arr[smallest]) {
+            smallest = right;
+        }
+        
+        if (smallest != i) {
+            swap(&arr[i], &arr[smallest]);
+            heapifyDownMinHeap(smallest, heapSize);
+        }
+    }
+    
+    void displayDetails() {
+        cout << "\n========== DETAILED HEAP INFORMATION ==========\n";
+        cout << "Array size: " << size << endl;
+        cout << "Array elements: ";
+        for (int i = 0; i < size; i++) {
+            cout << arr[i] << " ";
+        }
+        cout << "\n\nNode details:\n";
+        cout << "================================================\n";
+        for (int i = 0; i < size; i++) {
+            cout << "Index " << i << ": Value = " << arr[i];
+            
+            if (i != 0) {
+                cout << " | Parent = " << arr[getParent(i)];
+            }
+            
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            if (left < size) cout << " | Left Child = " << arr[left];
+            if (right < size) cout << " | Right Child = " << arr[right];
+            
+            cout << endl;
+        }
+        cout << "================================================\n";
+    }
+    
+    ~HeapValidator() {
+        delete[] arr;
+    }
+};
+
+// ==================== MAIN ====================
+int main() {
+    cout << "========== TASK 2: VALIDATE HEAP & HEAP SORT ==========\n\n";
+    
+    // Test Case 1: Min Heap from Task 1
+    cout << "\n--- TEST CASE 1: Min Heap from values 8, 7, 6, 5, 4 ---\n";
+    int minHeapArr[] = {4, 5, 6, 8, 7};
+    int minHeapSize = 5;
+    
+    HeapValidator validator1(minHeapArr, minHeapSize);
+    validator1.displayDetails();
+    
+    if (validator1.isMinHeap()) {
+        cout << "Heap structure is valid for min heap.\n";
+    }
+    
+    validator1.heapSortAscending();
+    
+    // Test Case 2: Valid Min Heap
+    cout << "\n\n--- TEST CASE 2: Valid Min Heap ---\n";
+    int validMinHeap[] = {1, 2, 3, 4, 5, 6, 7};
+    int size2 = 7;
+    
+    HeapValidator validator2(validMinHeap, size2);
+    validator2.displayDetails();
+    
+    if (validator2.isMinHeap()) {
+        cout << "This is a valid min heap.\n";
+    }
+    
+    validator2.heapSortAscending();
+    
+    // Test Case 3: Invalid Heap
+    cout << "\n\n--- TEST CASE 3: Invalid Heap (Not satisfying heap property) ---\n";
+    int invalidHeap[] = {5, 3, 8, 1, 2};
+    int size3 = 5;
+    
+    HeapValidator validator3(invalidHeap, size3);
+    validator3.displayDetails();
+    
+    if (!validator3.isMinHeap()) {
+        cout << "This is NOT a valid min heap.\n";
+    }
+    
+    cout << "\nConverting invalid heap to sorted order...\n";
+    validator3.heapSortAscending();
+    
+    // Test Case 4: Max Heap
+    cout << "\n\n--- TEST CASE 4: Valid Max Heap ---\n";
+    int maxHeap[] = {10, 9, 8, 7, 6, 5, 4};
+    int size4 = 7;
+    
+    HeapValidator validator4(maxHeap, size4);
+    validator4.displayDetails();
+    
+    if (validator4.isMaxHeap()) {
+        cout << "This is a valid max heap.\n";
+    }
+    
+    // Test Case 5: Heap Sort - Descending Order
+    cout << "\n\n--- TEST CASE 5: Heap Sort in Descending Order ---\n";
+    int unsortedArr[] = {8, 7, 6, 5, 4, 3, 2, 1};
+    int size5 = 8;
+    
+    HeapValidator validator5(unsortedArr, size5);
+    validator5.heapSortDescending();
+    
+    // Test Case 6: Another example
+    cout << "\n\n--- TEST CASE 6: Random Array - Ascending Sort ---\n";
+    int randomArr[] = {15, 10, 20, 8, 12, 5};
+    int size6 = 6;
+    
+    HeapValidator validator6(randomArr, size6);
+    validator6.displayDetails();
+    validator6.heapSortAscending();
+    
+    return 0;
+}
