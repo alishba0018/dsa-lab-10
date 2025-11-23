@@ -1,0 +1,347 @@
+#include <iostream>
+using namespace std;
+
+class MinMaxHeapConverter {
+private:
+    int* heap;
+    int size;
+    
+    // Get parent index
+    int getParent(int i) {
+        return (i - 1) / 2;
+    }
+    
+    // Get left child index
+    int getLeftChild(int i) {
+        return 2 * i + 1;
+    }
+    
+    // Get right child index
+    int getRightChild(int i) {
+        return 2 * i + 2;
+    }
+    
+    // Swap two elements
+    void swap(int* a, int* b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+    
+    // Heapify down for max heap
+    void heapifyDown(int i) {
+        int largest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (left < size && heap[left] > heap[largest]) {
+            largest = left;
+        }
+        if (right < size && heap[right] > heap[largest]) {
+            largest = right;
+        }
+        
+        if (largest != i) {
+            swap(&heap[i], &heap[largest]);
+            cout << "    Swap node " << heap[largest] << " with parent " 
+                 << heap[i] << " at indices " << largest << " and " << i << endl;
+            heapifyDown(largest);
+        }
+    }
+    
+    // Display heap structure
+    void displayHeapStructure(int i, int space) {
+        if (i >= size) return;
+        
+        space += 5;
+        displayHeapStructure(getRightChild(i), space);
+        
+        cout << "\n";
+        for (int j = 5; j < space; j++) cout << " ";
+        cout << heap[i];
+        
+        displayHeapStructure(getLeftChild(i), space);
+    }
+    
+    // Validate if heap is max heap
+    bool isMaxHeap() {
+        for (int i = 0; i < size; i++) {
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            
+            if (left < size && heap[i] < heap[left]) {
+                return false;
+            }
+            if (right < size && heap[i] < heap[right]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    // Validate if heap is min heap
+    bool isMinHeap() {
+        for (int i = 0; i < size; i++) {
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            
+            if (left < size && heap[i] > heap[left]) {
+                return false;
+            }
+            if (right < size && heap[i] > heap[right]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+public:
+    MinMaxHeapConverter(int* arr, int n) : size(n) {
+        heap = new int[size];
+        for (int i = 0; i < size; i++) {
+            heap[i] = arr[i];
+        }
+    }
+    
+    // Display heap array
+    void displayArray(const char* label) {
+        cout << label;
+        for (int i = 0; i < size; i++) {
+            cout << heap[i];
+            if (i < size - 1) cout << ", ";
+        }
+        cout << endl;
+    }
+    
+    // Display detailed node information
+    void displayDetails(const char* heapType) {
+        cout << "\nDetailed " << heapType << " Information:\n";
+        cout << "====================================================\n";
+        for (int i = 0; i < size; i++) {
+            cout << "Index " << i << ": Value = " << heap[i];
+            
+            if (i != 0) {
+                cout << " | Parent = " << heap[getParent(i)];
+            }
+            
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            if (left < size) cout << " | Left = " << heap[left];
+            if (right < size) cout << " | Right = " << heap[right];
+            
+            cout << endl;
+        }
+        cout << "====================================================\n";
+    }
+    
+    // Display heap tree structure
+    void displayTree(const char* label) {
+        cout << "\n" << label << " Tree Structure:\n";
+        displayHeapStructure(0, 0);
+        cout << "\n";
+    }
+    
+    // Convert Min Heap to Max Heap using heapify approach
+    void convertMinToMaxHeap() {
+        cout << "\n========== CONVERTING MIN HEAP TO MAX HEAP ==========\n";
+        
+        cout << "\nInitial Min Heap array: ";
+        for (int i = 0; i < size; i++) {
+            cout << heap[i];
+            if (i < size - 1) cout << ", ";
+        }
+        cout << endl;
+        
+        cout << "\nInitial Min Heap Structure:\n";
+        displayHeapStructure(0, 0);
+        cout << endl;
+        
+        displayDetails("Min Heap");
+        
+        cout << "\n--- CONVERSION PROCESS ---\n";
+        cout << "Building max heap using heapify approach:\n";
+        cout << "Start from last non-leaf node and heapify down\n";
+        cout << "Last non-leaf node index = (n-2)/2 = " << (size - 2) / 2 << "\n\n";
+        
+        // Build max heap by heapifying from last non-leaf node
+        for (int i = (size - 2) / 2; i >= 0; i--) {
+            cout << "Heapifying from index " << i << " (value " << heap[i] << "):\n";
+            heapifyDown(i);
+        }
+        
+        displayArray("\nResulting Max Heap array: ");
+        displayTree("Resulting Max Heap");
+        displayDetails("Max Heap");
+        
+        // Verify it's a valid max heap
+        cout << "\n--- VERIFICATION ---\n";
+        if (isMaxHeap()) {
+            cout << "✓ Successfully converted to Valid MAX HEAP!\n";
+        } else {
+            cout << "✗ Conversion failed - not a valid max heap\n";
+        }
+    }
+    
+    // Get heap array
+    void getHeapArray(int* result) {
+        for (int i = 0; i < size; i++) {
+            result[i] = heap[i];
+        }
+    }
+    
+    int getSize() {
+        return size;
+    }
+    
+    ~MinMaxHeapConverter() {
+        delete[] heap;
+    }
+};
+
+// ==================== HELPER FUNCTION: PRINT CONVERSION STEPS ====================
+void printConversionSteps() {
+    cout << "\n========== CONVERSION ALGORITHM EXPLANATION ==========\n";
+    cout << "Why this approach works:\n\n";
+    
+    cout << "1. LEVEL-BASED STRUCTURE:\n";
+    cout << "   - Min Heap: Smaller values at top, larger at bottom\n";
+    cout << "   - Max Heap: Larger values at top, smaller at bottom\n\n";
+    
+    cout << "2. HEAPIFY DOWN PROCESS:\n";
+    cout << "   - Start from last non-leaf node (index = (n-2)/2)\n";
+    cout << "   - Move backwards to root (index 0)\n";
+    cout << "   - For each node, ensure it's >= its children (max heap property)\n";
+    cout << "   - If not, swap with larger child and continue heapifying\n\n";
+    
+    cout << "3. TIME COMPLEXITY:\n";
+    cout << "   - O(n) - Each node is visited at most 3 times\n";
+    cout << "   - More efficient than rebuilding from scratch\n\n";
+    
+    cout << "4. KEY INSIGHT:\n";
+    cout << "   - Leaf nodes are already valid heaps\n";
+    cout << "   - Only need to process internal nodes\n";
+    cout << "   - Process from bottom-up ensures parent heap property\n";
+}
+
+// ==================== MAIN ====================
+int main() {
+    cout << "========== TASK 4: CONVERT MIN HEAP TO MAX HEAP ==========\n";
+    
+    printConversionSteps();
+    
+    // ==================== TEST CASE 1: FROM DOCUMENT ====================
+    cout << "\n\n########################## TEST CASE 1 (FROM DOCUMENT) ##########################\n";
+    cout << "Input: arr[] = {3, 5, 9, 6, 8, 20, 10, 12, 18, 9}\n\n";
+    cout << "Min Heap Structure:\n";
+    cout << "         3\n";
+    cout << "       /   \\\n";
+    cout << "      5     9\n";
+    cout << "     / \\   / \\\n";
+    cout << "    6   8 20 10\n";
+    cout << "   / \\ /\n";
+    cout << "  12 18 9\n\n";
+    
+    int arr1[] = {3, 5, 9, 6, 8, 20, 10, 12, 18, 9};
+    int size1 = 10;
+    
+    MinMaxHeapConverter converter1(arr1, size1);
+    converter1.convertMinToMaxHeap();
+    
+    cout << "\nExpected Output: {20, 18, 10, 12, 9, 9, 3, 5, 6, 8}\n";
+    int result1[size1];
+    converter1.getHeapArray(result1);
+    cout << "Actual Output:   {";
+    for (int i = 0; i < size1; i++) {
+        cout << result1[i];
+        if (i < size1 - 1) cout << ", ";
+    }
+    cout << "}\n";
+    
+    // ==================== TEST CASE 2: SIMPLE EXAMPLE ====================
+    cout << "\n\n########################## TEST CASE 2 (SIMPLE EXAMPLE) ##########################\n";
+    cout << "Input: arr[] = {1, 2, 3, 4, 5, 6, 7}\n\n";
+    cout << "Min Heap Structure:\n";
+    cout << "         1\n";
+    cout << "       /   \\\n";
+    cout << "      2     3\n";
+    cout << "     / \\   / \\\n";
+    cout << "    4   5 6   7\n\n";
+    
+    int arr2[] = {1, 2, 3, 4, 5, 6, 7};
+    int size2 = 7;
+    
+    MinMaxHeapConverter converter2(arr2, size2);
+    converter2.convertMinToMaxHeap();
+    
+    int result2[size2];
+    converter2.getHeapArray(result2);
+    cout << "\nActual Output: {";
+    for (int i = 0; i < size2; i++) {
+        cout << result2[i];
+        if (i < size2 - 1) cout << ", ";
+    }
+    cout << "}\n";
+    
+    // ==================== TEST CASE 3: ANOTHER EXAMPLE ====================
+    cout << "\n\n########################## TEST CASE 3 (ANOTHER EXAMPLE) ##########################\n";
+    cout << "Input: arr[] = {1, 3, 5, 7, 9, 11, 13}\n\n";
+    
+    int arr3[] = {1, 3, 5, 7, 9, 11, 13};
+    int size3 = 7;
+    
+    MinMaxHeapConverter converter3(arr3, size3);
+    converter3.convertMinToMaxHeap();
+    
+    int result3[size3];
+    converter3.getHeapArray(result3);
+    cout << "\nActual Output: {";
+    for (int i = 0; i < size3; i++) {
+        cout << result3[i];
+        if (i < size3 - 1) cout << ", ";
+    }
+    cout << "}\n";
+    
+    // ==================== TEST CASE 4: DUPLICATE ELEMENTS ====================
+    cout << "\n\n########################## TEST CASE 4 (WITH DUPLICATES) ##########################\n";
+    cout << "Input: arr[] = {2, 4, 2, 6, 8, 5, 9}\n\n";
+    
+    int arr4[] = {2, 4, 2, 6, 8, 5, 9};
+    int size4 = 7;
+    
+    MinMaxHeapConverter converter4(arr4, size4);
+    converter4.convertMinToMaxHeap();
+    
+    int result4[size4];
+    converter4.getHeapArray(result4);
+    cout << "\nActual Output: {";
+    for (int i = 0; i < size4; i++) {
+        cout << result4[i];
+        if (i < size4 - 1) cout << ", ";
+    }
+    cout << "}\n";
+    
+    // ==================== TEST CASE 5: SINGLE ELEMENT ====================
+    cout << "\n\n########################## TEST CASE 5 (SINGLE ELEMENT) ##########################\n";
+    cout << "Input: arr[] = {42}\n\n";
+    
+    int arr5[] = {42};
+    int size5 = 1;
+    
+    MinMaxHeapConverter converter5(arr5, size5);
+    converter5.convertMinToMaxHeap();
+    
+    // ==================== SUMMARY ====================
+    cout << "\n\n########################## SUMMARY ##########################\n";
+    cout << "Conversion Method: Build Max Heap from array (In-Place)\n";
+    cout << "Time Complexity: O(n)\n";
+    cout << "Space Complexity: O(1) - In-place conversion\n\n";
+    
+    cout << "Process:\n";
+    cout << "1. Start from last non-leaf node: index (n-2)/2\n";
+    cout << "2. Move to previous nodes towards root\n";
+    cout << "3. For each node, heapify down to maintain max heap property\n";
+    cout << "4. Leaf nodes are already valid (no children to compare)\n";
+    cout << "5. Result: Valid max heap array\n";
+    
+    return 0;
+}
