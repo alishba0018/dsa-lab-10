@@ -1,0 +1,404 @@
+#include <iostream>
+using namespace std;
+
+class MinHeapForKthLargest {
+private:
+    int* heap;
+    int capacity;
+    int size;
+    
+    // Get parent index
+    int getParent(int i) {
+        return (i - 1) / 2;
+    }
+    
+    // Get left child index
+    int getLeftChild(int i) {
+        return 2 * i + 1;
+    }
+    
+    // Get right child index
+    int getRightChild(int i) {
+        return 2 * i + 2;
+    }
+    
+    // Swap two elements
+    void swap(int* a, int* b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+    
+    // Bubble up (for min heap, smaller goes up)
+    void bubbleUp(int i) {
+        if (i == 0) return;
+        
+        int parent = getParent(i);
+        if (heap[i] < heap[parent]) {
+            swap(&heap[i], &heap[parent]);
+            bubbleUp(parent);
+        }
+    }
+    
+    // Bubble down (for min heap, smaller comes down)
+    void bubbleDown(int i) {
+        int smallest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (left < size && heap[left] < heap[smallest]) {
+            smallest = left;
+        }
+        if (right < size && heap[right] < heap[smallest]) {
+            smallest = right;
+        }
+        
+        if (smallest != i) {
+            swap(&heap[i], &heap[smallest]);
+            bubbleDown(smallest);
+        }
+    }
+    
+public:
+    MinHeapForKthLargest(int cap) : capacity(cap), size(0) {
+        heap = new int[capacity];
+    }
+    
+    // Insert element
+    void insert(int val) {
+        if (size >= capacity) {
+            cout << "Heap overflow!" << endl;
+            return;
+        }
+        heap[size] = val;
+        bubbleUp(size);
+        size++;
+    }
+    
+    // Get minimum element (root in min heap)
+    int getMin() {
+        if (size == 0) return -1;
+        return heap[0];
+    }
+    
+    // Extract minimum element
+    int extractMin() {
+        if (size == 0) return -1;
+        
+        int minVal = heap[0];
+        heap[0] = heap[size - 1];
+        size--;
+        
+        if (size > 0) {
+            bubbleDown(0);
+        }
+        
+        return minVal;
+    }
+    
+    // Display heap
+    void displayHeap() {
+        cout << "Min Heap elements: ";
+        for (int i = 0; i < size; i++) {
+            cout << heap[i] << " ";
+        }
+        cout << endl;
+    }
+    
+    int getSize() {
+        return size;
+    }
+    
+    ~MinHeapForKthLargest() {
+        delete[] heap;
+    }
+};
+
+// ==================== METHOD 1: USING MIN HEAP (OPTIMAL FOR K << N) ====================
+int findKthLargestUsingMinHeap(int arr[], int n, int k) {
+    cout << "\n========== METHOD 1: USING MIN HEAP ==========\n";
+    cout << "Approach: Maintain a min heap of size k with k largest elements\n";
+    cout << "Smallest element in heap = kth largest overall\n\n";
+    
+    if (k > n || k < 1) {
+        cout << "Invalid k! k should be between 1 and " << n << endl;
+        return -1;
+    }
+    
+    MinHeapForKthLargest minHeap(n);
+    
+    // Insert first k elements
+    cout << "Step 1: Insert first " << k << " elements into min heap:\n";
+    for (int i = 0; i < k; i++) {
+        cout << "  Inserting " << arr[i] << endl;
+        minHeap.insert(arr[i]);
+    }
+    minHeap.displayHeap();
+    
+    // For remaining elements, if greater than min, remove min and insert new
+    cout << "\nStep 2: Process remaining elements (compare with root):\n";
+    for (int i = k; i < n; i++) {
+        cout << "  Element " << arr[i] << ": ";
+        if (arr[i] > minHeap.getMin()) {
+            cout << "Greater than min (" << minHeap.getMin() << "), ";
+            cout << "remove min and insert " << arr[i] << endl;
+            minHeap.extractMin();
+            minHeap.insert(arr[i]);
+            minHeap.displayHeap();
+        } else {
+            cout << "Not greater than min (" << minHeap.getMin() << "), skip\n";
+        }
+    }
+    
+    cout << "\nStep 3: Return root of min heap\n";
+    int result = minHeap.getMin();
+    cout << "Kth largest element: " << result << endl;
+    
+    return result;
+}
+
+// ==================== METHOD 2: USING SORTING (FOR GENERAL CASE) ====================
+void sortDescending(int arr[], int n) {
+    // Bubble sort for simplicity
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] < arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int findKthLargestUsingSort(int arr[], int n, int k) {
+    cout << "\n========== METHOD 2: USING SORTING ==========\n";
+    cout << "Approach: Sort array in descending order and return element at index k-1\n\n";
+    
+    if (k > n || k < 1) {
+        cout << "Invalid k! k should be between 1 and " << n << endl;
+        return -1;
+    }
+    
+    int* tempArr = new int[n];
+    for (int i = 0; i < n; i++) {
+        tempArr[i] = arr[i];
+    }
+    
+    cout << "Original array: ";
+    for (int i = 0; i < n; i++) cout << arr[i] << " ";
+    cout << endl;
+    
+    sortDescending(tempArr, n);
+    
+    cout << "After sorting in descending order: ";
+    for (int i = 0; i < n; i++) cout << tempArr[i] << " ";
+    cout << endl;
+    
+    cout << "\nThe " << k << "th largest element is at index " << (k-1) 
+         << " = " << tempArr[k-1] << endl;
+    
+    int result = tempArr[k - 1];
+    delete[] tempArr;
+    
+    return result;
+}
+
+// ==================== METHOD 3: USING MAX HEAP (EXTRACT K TIMES) ====================
+class MaxHeapForKthLargest {
+private:
+    int* heap;
+    int capacity;
+    int size;
+    
+    int getParent(int i) { return (i - 1) / 2; }
+    int getLeftChild(int i) { return 2 * i + 1; }
+    int getRightChild(int i) { return 2 * i + 2; }
+    
+    void swap(int* a, int* b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+    
+    void bubbleUp(int i) {
+        if (i == 0) return;
+        int parent = getParent(i);
+        if (heap[i] > heap[parent]) {
+            swap(&heap[i], &heap[parent]);
+            bubbleUp(parent);
+        }
+    }
+    
+    void bubbleDown(int i) {
+        int largest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (left < size && heap[left] > heap[largest]) {
+            largest = left;
+        }
+        if (right < size && heap[right] > heap[largest]) {
+            largest = right;
+        }
+        
+        if (largest != i) {
+            swap(&heap[i], &heap[largest]);
+            bubbleDown(largest);
+        }
+    }
+    
+public:
+    MaxHeapForKthLargest(int cap) : capacity(cap), size(0) {
+        heap = new int[capacity];
+    }
+    
+    void insert(int val) {
+        if (size >= capacity) return;
+        heap[size] = val;
+        bubbleUp(size);
+        size++;
+    }
+    
+    int extractMax() {
+        if (size == 0) return -1;
+        int maxVal = heap[0];
+        heap[0] = heap[size - 1];
+        size--;
+        if (size > 0) bubbleDown(0);
+        return maxVal;
+    }
+    
+    void displayHeap() {
+        cout << "Max Heap elements: ";
+        for (int i = 0; i < size; i++) {
+            cout << heap[i] << " ";
+        }
+        cout << endl;
+    }
+    
+    ~MaxHeapForKthLargest() {
+        delete[] heap;
+    }
+};
+
+int findKthLargestUsingMaxHeap(int arr[], int n, int k) {
+    cout << "\n========== METHOD 3: USING MAX HEAP (EXTRACT K TIMES) ==========\n";
+    cout << "Approach: Build max heap and extract k times\n\n";
+    
+    if (k > n || k < 1) {
+        cout << "Invalid k! k should be between 1 and " << n << endl;
+        return -1;
+    }
+    
+    MaxHeapForKthLargest maxHeap(n);
+    
+    cout << "Building max heap with elements: ";
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+        maxHeap.insert(arr[i]);
+    }
+    cout << endl;
+    maxHeap.displayHeap();
+    
+    cout << "\nExtracting " << k << " largest elements:\n";
+    int result = -1;
+    for (int i = 0; i < k; i++) {
+        result = maxHeap.extractMax();
+        cout << "  Extraction " << (i + 1) << ": " << result << endl;
+    }
+    
+    cout << "\nThe " << k << "th largest element: " << result << endl;
+    
+    return result;
+}
+
+// ==================== MAIN ====================
+int main() {
+    cout << "========== TASK 3: KTH LARGEST ELEMENT IN ARRAY ==========\n";
+    
+    // ==================== TEST CASE 1 ====================
+    cout << "\n\n########################## TEST CASE 1 ##########################\n";
+    cout << "Input: [1, 23, 12, 9, 30, 2, 50], K = 3\n";
+    cout << "Expected Output: 23\n";
+    
+    int arr1[] = {1, 23, 12, 9, 30, 2, 50};
+    int n1 = 7;
+    int k1 = 3;
+    
+    cout << "\n--- Using Min Heap Method ---\n";
+    int result1_minHeap = findKthLargestUsingMinHeap(arr1, n1, k1);
+    
+    cout << "\n--- Using Sorting Method ---\n";
+    int result1_sort = findKthLargestUsingSort(arr1, n1, k1);
+    
+    cout << "\n--- Using Max Heap Method ---\n";
+    int result1_maxHeap = findKthLargestUsingMaxHeap(arr1, n1, k1);
+    
+    // ==================== TEST CASE 2 ====================
+    cout << "\n\n########################## TEST CASE 2 ##########################\n";
+    cout << "Input: [12, 3, 5, 7, 19], K = 2\n";
+    cout << "Expected Output: 12\n";
+    
+    int arr2[] = {12, 3, 5, 7, 19};
+    int n2 = 5;
+    int k2 = 2;
+    
+    cout << "\n--- Using Min Heap Method ---\n";
+    int result2_minHeap = findKthLargestUsingMinHeap(arr2, n2, k2);
+    
+    cout << "\n--- Using Sorting Method ---\n";
+    int result2_sort = findKthLargestUsingSort(arr2, n2, k2);
+    
+    cout << "\n--- Using Max Heap Method ---\n";
+    int result2_maxHeap = findKthLargestUsingMaxHeap(arr2, n2, k2);
+    
+    // ==================== TEST CASE 3 ====================
+    cout << "\n\n########################## TEST CASE 3 ##########################\n";
+    cout << "Input: [100, 50, 75, 25, 90, 60], K = 1\n";
+    cout << "Expected Output: 100 (1st largest = maximum)\n";
+    
+    int arr3[] = {100, 50, 75, 25, 90, 60};
+    int n3 = 6;
+    int k3 = 1;
+    
+    cout << "\n--- Using Min Heap Method ---\n";
+    int result3_minHeap = findKthLargestUsingMinHeap(arr3, n3, k3);
+    
+    cout << "\n--- Using Max Heap Method ---\n";
+    int result3_maxHeap = findKthLargestUsingMaxHeap(arr3, n3, k3);
+    
+    // ==================== TEST CASE 4 ====================
+    cout << "\n\n########################## TEST CASE 4 ##########################\n";
+    cout << "Input: [5, 15, 10, 8, 3, 20, 2], K = 5\n";
+    cout << "Expected Output: 8 (sorted: 20, 15, 10, 8, 5, 3, 2)\n";
+    
+    int arr4[] = {5, 15, 10, 8, 3, 20, 2};
+    int n4 = 7;
+    int k4 = 5;
+    
+    cout << "\n--- Using Min Heap Method ---\n";
+    int result4_minHeap = findKthLargestUsingMinHeap(arr4, n4, k4);
+    
+    cout << "\n--- Using Sorting Method ---\n";
+    int result4_sort = findKthLargestUsingSort(arr4, n4, k4);
+    
+    // ==================== COMPARISON ====================
+    cout << "\n\n########################## SUMMARY ##########################\n";
+    cout << "Method 1 (Min Heap): Best when K << N\n";
+    cout << "  - Time: O(N log K)\n";
+    cout << "  - Space: O(K)\n";
+    cout << "  - Advantage: More efficient for small K\n\n";
+    
+    cout << "Method 2 (Sorting): General purpose\n";
+    cout << "  - Time: O(N log N)\n";
+    cout << "  - Space: O(N)\n";
+    cout << "  - Advantage: Simple implementation\n\n";
+    
+    cout << "Method 3 (Max Heap): Extract based\n";
+    cout << "  - Time: O((K + N) log N)\n";
+    cout << "  - Space: O(N)\n";
+    cout << "  - Advantage: Works well with heap operations\n";
+    
+    return 0;
+}
