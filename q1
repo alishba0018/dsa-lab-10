@@ -1,0 +1,257 @@
+#include <iostream>
+using namespace std;
+
+class MinMaxHeap {
+private:
+    int* heap;
+    int capacity;
+    int size;
+    
+    // Get parent index
+    int getParent(int i) {
+        return (i - 1) / 2;
+    }
+    
+    // Get left child index
+    int getLeftChild(int i) {
+        return 2 * i + 1;
+    }
+    
+    // Get right child index
+    int getRightChild(int i) {
+        return 2 * i + 2;
+    }
+    
+    // Get level of node (0 for root, 1 for children, etc.)
+    int getLevel(int i) {
+        int level = 0;
+        int temp = i + 1;
+        while (temp > 1) {
+            temp = temp / 2;
+            level++;
+        }
+        return level;
+    }
+    
+    // Check if level is min level (even) or max level (odd)
+    bool isMinLevel(int i) {
+        return getLevel(i) % 2 == 0;
+    }
+    
+    // Swap two elements
+    void swap(int* a, int* b) {
+        int temp = *a;
+        *a = *b;
+        *b = temp;
+    }
+    
+    // Bubble up to maintain min-max heap property
+    void bubbleUp(int i) {
+        if (i == 0) return;
+        
+        int parent = getParent(i);
+        
+        if (isMinLevel(i)) {
+            // At min level, parent should be >= child
+            if (heap[parent] < heap[i]) {
+                swap(&heap[i], &heap[parent]);
+                bubbleUp(parent);
+            }
+        } else {
+            // At max level, parent should be <= child
+            if (heap[parent] > heap[i]) {
+                swap(&heap[i], &heap[parent]);
+                bubbleUp(parent);
+            }
+        }
+    }
+    
+    // Bubble down to maintain min-max heap property
+    void bubbleDown(int i) {
+        int smallest_or_largest = i;
+        int left = getLeftChild(i);
+        int right = getRightChild(i);
+        
+        if (isMinLevel(i)) {
+            // At min level, find smallest
+            if (left < size && heap[left] < heap[smallest_or_largest]) {
+                smallest_or_largest = left;
+            }
+            if (right < size && heap[right] < heap[smallest_or_largest]) {
+                smallest_or_largest = right;
+            }
+        } else {
+            // At max level, find largest
+            if (left < size && heap[left] > heap[smallest_or_largest]) {
+                smallest_or_largest = left;
+            }
+            if (right < size && heap[right] > heap[smallest_or_largest]) {
+                smallest_or_largest = right;
+            }
+        }
+        
+        if (smallest_or_largest != i) {
+            swap(&heap[i], &heap[smallest_or_largest]);
+            bubbleDown(smallest_or_largest);
+        }
+    }
+    
+    void displayHeapStructure(int i, int space) {
+        if (i >= size) return;
+        
+        space += 5;
+        displayHeapStructure(getRightChild(i), space);
+        
+        cout << "\n";
+        for (int j = 5; j < space; j++) cout << " ";
+        cout << heap[i];
+        
+        displayHeapStructure(getLeftChild(i), space);
+    }
+    
+public:
+    MinMaxHeap(int cap) : capacity(cap), size(0) {
+        heap = new int[capacity];
+    }
+    
+    // Insert element into heap
+    void insert(int val) {
+        if (size >= capacity) {
+            cout << "Heap overflow!" << endl;
+            return;
+        }
+        heap[size] = val;
+        bubbleUp(size);
+        size++;
+    }
+    
+    // Update key at index i with new value
+    void update_key(int i, int new_val) {
+        if (i < 0 || i >= size) {
+            cout << "Invalid index!" << endl;
+            return;
+        }
+        
+        cout << "\nUpdating index " << i << " from " << heap[i] << " to " << new_val << endl;
+        
+        int old_val = heap[i];
+        heap[i] = new_val;
+        
+        // If new value is greater than old, bubble down
+        if (new_val > old_val) {
+            bubbleDown(i);
+        }
+        // If new value is smaller than old, bubble up
+        else if (new_val < old_val) {
+            bubbleUp(i);
+        }
+    }
+    
+    // Delete element at index i
+    void deleteElement(int i) {
+        if (i < 0 || i >= size) {
+            cout << "Invalid index!" << endl;
+            return;
+        }
+        
+        cout << "\nDeleting element at index " << i << " (value: " << heap[i] << ")" << endl;
+        
+        // Replace with last element
+        heap[i] = heap[size - 1];
+        size--;
+        
+        if (i < size) {
+            // Check if we need to bubble up or down
+            if (i > 0) {
+                int parent = getParent(i);
+                if (isMinLevel(i)) {
+                    if (heap[i] > heap[parent]) {
+                        bubbleUp(i);
+                        return;
+                    }
+                } else {
+                    if (heap[i] < heap[parent]) {
+                        bubbleUp(i);
+                        return;
+                    }
+                }
+            }
+            bubbleDown(i);
+        }
+    }
+    void displayArray() {
+        cout << "Heap array: ";
+        for (int i = 0; i < size; i++) {
+            cout << heap[i] << " ";
+        }
+        cout << endl;
+    }
+    void displayTree() {
+        cout << "\nHeap Tree Structure:\n";
+        displayHeapStructure(0, 0);
+        cout << "\n\n";
+    }
+    void displayDetails() {
+        for (int i = 0; i < size; i++) {
+            cout << "Index " << i << ": Value = " << heap[i];
+            cout << " | Level = " << getLevel(i);
+            cout << " | Type = " << (isMinLevel(i) ? "MIN" : "MAX");
+            
+            if (getParent(i) >= 0 && i != 0) {
+                cout << " | Parent = " << heap[getParent(i)];
+            }
+            
+            int left = getLeftChild(i);
+            int right = getRightChild(i);
+            if (left < size) cout << " | Left Child = " << heap[left];
+            if (right < size) cout << " | Right Child = " << heap[right];
+            
+            cout << endl;
+        }
+    }
+    
+    int getSize() {
+        return size;
+    }
+    
+    ~MinMaxHeap() {
+        delete[] heap;
+    }
+};
+
+int main() {
+    MinMaxHeap heap(10);
+    cout << "Inserting values: 8, 7, 6, 5, 4\n\n";
+    int values[] = {8, 7, 6, 5, 4};
+    for (int i = 0; i < 5; i++) {
+        heap.insert(values[i]);
+    }
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.update_key(2, 10);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.update_key(1, 2);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.update_key(4, 15);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.deleteElement(1);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.deleteElement(0);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    heap.deleteElement(2);
+    heap.displayArray();
+    heap.displayTree();
+    heap.displayDetails();
+    return 0;
+}
